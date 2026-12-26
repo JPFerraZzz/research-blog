@@ -1,0 +1,1 @@
+<figure><ol class="fluxo">{{ range split (.Get "passos") ";" }}<li>{{ replace . "|" "<br>" | safeHTML }}</li>{{ end }}</ol><figcaption><b>Figura {{ .Get "n" }}.</b> {{ .Get "legenda" }}</figcaption></figure>

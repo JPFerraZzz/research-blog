@@ -1,0 +1,1 @@
+{{ with .Attributes.legenda }}<figure class="listagem"><figcaption><b>Listagem {{ add $.Ordinal 1 }}.</b> {{ . }}</figcaption>{{ end }}<pre tabindex="0"><code>{{ .Inner }}</code></pre>{{ if .Attributes.legenda }}</figure>{{ end }}

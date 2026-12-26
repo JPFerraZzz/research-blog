@@ -2,6 +2,12 @@
 title: "Auditoria informal a um chatbot de atendimento: rate limiting, CORS e IDOR conceptual"
 date: 2026-09-26T10:00:00+01:00
 draft: false
+lastmod: 2026-09-26
+tipo: "Relatório de auditoria"
+pdf: "/pdf/auditoria-chatbot-atendimento.pdf"
+resumo:
+  - "Um amigo geria as redes sociais de uma pequena empresa que tinha lançado um chatbot de atendimento no site, construído sobre um backend ASP.NET com um modelo de linguagem por trás."
+  - "O modelo em si, na camada de prompt, estava bem defendido, o problema estava todo na camada de infraestrutura à volta dele."
 tags: ["pentest", "api-security", "web"]
 ---
 
@@ -25,21 +31,35 @@ informalmente à empresa através dele.
 4. Testes de abuso da API descoberta, fora do browser, via `curl.exe` e PowerShell.
 
 O endpoint identificado:
+
+```text {legenda="Pedido identificado no tráfego de rede."}
 POST /api/Chat/stream
 Content-Type: application/json
 Body: { message, user_id, conversation_id, language }
+```
+
+{{< fluxo n="1" passos="Browser|widget do chatbot;POST /api/Chat/stream|backend ASP.NET;Modelo de linguagem|Azure AI / Dify" legenda="Percurso de um pedido, desenhado a partir das secções 1 e 2." >}}
 
 
 ## Achados
 
-### 1. Ausência de rate limiting — Alta
+{{< tabela n="1" legenda="Síntese dos achados." >}}
+| Secção | Achado | Gravidade |
+|---|---|---|
+| 3.1 | [Ausência de rate limiting](#ausência-de-rate-limiting--alta) | Alta |
+| 3.2 | [CORS sem restrição de origem](#cors-sem-restrição-de-origem--alta) | Alta |
+| 3.3 | [`conversation_id` sem validação de posse](#conversation_id-sem-validação-de-posse--média) | Média |
+| 3.4 | [Mensagens de erro verbosas](#mensagens-de-erro-verbosas--baixa) | Baixa |
+{{< /tabela >}}
+
+### Ausência de rate limiting — Alta
 
 O endpoint aceita pedidos repetidos e consecutivos sem qualquer atraso, bloqueio, ou
 resposta 429.
 
 **Evidência.** 20 pedidos consecutivos, disparados em sequência rápida:
 
-```powershell
+```powershell {legenda="Vinte pedidos consecutivos ao endpoint."}
 1..20 | ForEach-Object {
     curl.exe -s -o NUL -w "%{http_code}`n" -X POST "https://<endpoint>/api/Chat/stream" `
         -H "Content-Type: application/json" -H "Accept: text/event-stream" `
@@ -58,14 +78,14 @@ indisponível (negação de serviço por exaustão de recursos).
 (ex: 10-20 mensagens/minuto por sessão), com resposta 429 ao exceder. Como o site já
 usava Cloudflare, isto era configurável diretamente no painel, sem alterar código.
 
-### 2. CORS sem restrição de origem — Alta
+### CORS sem restrição de origem — Alta
 
 O endpoint devolve `Access-Control-Allow-Origin: *` em todas as respostas, incluindo
 pedidos com uma origem completamente arbitrária.
 
 **Evidência.**
 
-```powershell
+```powershell {legenda="Pedido de preflight com uma origem arbitrária."}
 curl.exe -s -I -X OPTIONS "https://<endpoint>/api/Chat/stream" `
     -H "Origin: https://sitequalquer.com" `
     -H "Access-Control-Request-Method: POST"
@@ -75,7 +95,7 @@ Resposta: `204`, com `Access-Control-Allow-Origin: *` e
 `Access-Control-Allow-Methods: POST` confirmados para uma origem não relacionada com
 o site do cliente.
 
-**Impacto.** Combinado com o achado 1, qualquer site terceiro pode embutir um script
+**Impacto.** Combinado com o achado 3.1, qualquer site terceiro pode embutir um script
 que chama este endpoint a partir do browser de cada um dos seus visitantes. Isto
 transforma os visitantes de um site malicioso ou comprometido num exército
 distribuído de pedidos contra a API do cliente, sem que este consiga bloquear por IP
@@ -87,7 +107,7 @@ mantém-se.
 **Recomendação.** Restringir `Access-Control-Allow-Origin` aos domínios legítimos que
 embutem o widget, em vez do wildcard.
 
-### 3. `conversation_id` sem validação de posse — Média
+### `conversation_id` sem validação de posse — Média
 
 O backend aceita qualquer `conversation_id` enviado pelo cliente sem confirmar que
 pertence à sessão ou IP que faz o pedido.
@@ -106,7 +126,7 @@ sem vetor prático de exploração imediato.
 servidor (cookie httpOnly ou token assinado), em vez de confiar só no valor enviado
 pelo cliente.
 
-### 4. Mensagens de erro verbosas — Baixa
+### Mensagens de erro verbosas — Baixa
 
 Pedidos malformados devolvem erros detalhados do ASP.NET, incluindo caminho exato do
 campo, número de linha e posição de byte onde a validação falhou.

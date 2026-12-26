@@ -1,0 +1,7 @@
+<div class="indice">
+<h1>{{ .titulo }}</h1>
+<div class="colunas" aria-hidden="true"><span>Data</span><span>Tipo</span><span>Título</span></div>
+<ol>
+{{ range .paginas }}<li><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format "2 Jan 2006" }}</time><p class="tipo">{{ .Params.tipo }}</p><div><h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2><p class="meta">{{ delimit (.Params.tags | default slice) ", " }}{{ with .Params.pdf }} · <a href="{{ . | relURL }}">PDF</a>{{ end }}</p></div></li>
+{{ end }}</ol>
+</div>

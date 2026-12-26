@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+<meta name="description" content="{{ with .Params.resumo }}{{ index . 0 }}{{ else }}{{ site.Title }}{{ end }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<link rel="stylesheet" href="{{ "css/site.css" | relURL }}">
+{{ with .OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}">{{ end }}
+</head>
+<body>
+<a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+<header class="cabecalho"><a class="nome" href="{{ "/" | relURL }}">{{ site.Params.author }} <i>Research</i></a><nav><a href="{{ "/" | relURL }}">Índice</a><a href="{{ site.Params.repo }}">Fonte</a></nav></header>
+{{ block "main" . }}{{ end }}
+<footer class="rodape">© {{ now.Year }} {{ site.Params.author }}</footer>
+</body>
+</html>

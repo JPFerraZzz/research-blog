@@ -1,12 +1,11 @@
 baseURL = 'https://jaoresearch.duckdns.org/'
-languageCode = 'pt-pt'
+locale = 'pt-PT'
+defaultContentLanguage = 'pt'
 title = 'João Ferraz - Research'
-theme = 'PaperMod'
 
 [params]
-  defaultTheme = 'dark'
-  ShowReadingTime = true
-  ShowShareButtons = false
-  ShowPostNavLinks = true
-  ShowCodeCopyButtons = true
+  author = 'João Ferraz'
+  orcid = ''   # ex.: '0000-0000-0000-0000'; vazio = não aparece
+  repo = 'https://github.com/JPFerraZzz/research-blog'
   mainSections = ["posts"]
+

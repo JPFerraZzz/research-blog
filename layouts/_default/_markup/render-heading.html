@@ -1,0 +1,3 @@
+{{- $sev := findRESubmatch `^(.*) (?:—|&mdash;) (Alta|Média|Baixa)$` .Text -}}
+<h{{ .Level }} id="{{ .Anchor }}">{{ if $sev }}{{ index (index $sev 0) 1 | safeHTML }}{{ else }}{{ .Text }}{{ end }}</h{{ .Level }}>
+{{ if $sev }}<p class="sevp">Gravidade: {{ lower (index (index $sev 0) 2) }}</p>{{ end }}

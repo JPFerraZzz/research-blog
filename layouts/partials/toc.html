@@ -1,0 +1,6 @@
+<ol>
+{{ range .Fragments.Headings }}{{ range .Headings }}{{ template "item" (dict "h" . "n" 2) }}{{ range .Headings }}{{ template "item" (dict "h" . "n" 3) }}{{ end }}{{ end }}{{ end }}
+<li class="n2 sem"><a href="#referencias"><span></span><span>Referências</span></a></li>
+<li class="n2 sem"><a href="#como-citar"><span></span><span>Como citar</span></a></li>
+</ol>
+{{ define "item" }}<li class="n{{ .n }}"><a href="#{{ .h.ID }}"><span class="num"></span><span>{{ replaceRE ` (—|&mdash;) (Alta|Média|Baixa)$` "" .h.Title | safeHTML }}</span></a></li>{{ end }}
