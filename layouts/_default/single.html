@@ -3,14 +3,14 @@
 <div class="topo">
 {{ with .Params.tipo }}<p class="tipo">{{ . }}</p>{{ end }}
 <h1>{{ .Title }}</h1>
-<p class="autor">{{ site.Params.author }}{{ with site.Params.orcid }} <span class="orcid">ORCID: <a href="https://orcid.org/{{ . }}">{{ . }}</a></span>{{ end }}</p>
+<p class="autor">{{ .Params.autor | default site.Params.author }}{{ with site.Params.orcid }} <span class="orcid">ORCID: <a href="https://orcid.org/{{ . }}">{{ . }}</a></span>{{ end }}</p>
 </div>
 <div class="grelha">
 <nav class="toc" aria-label="Índice do artigo"><p class="rotulo">Neste artigo</p>{{ partial "toc.html" . }}</nav>
 <aside class="aparato">
 <dl class="datas">
 <div><dt>Publicado</dt><dd><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time></dd></div>
-{{ if .Params.lastmod }}<div><dt>Revisto</dt><dd><time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod | time.Format ":date_long" }}</time></dd></div>{{ end }}
+{{ if ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02") }}<div><dt>Revisto</dt><dd><time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod | time.Format ":date_long" }}</time></dd></div>{{ end }}
 </dl>
 {{ with .Params.tags }}<p class="chaves"><b>Palavras-chave:</b> {{ range $i, $t := . }}{{ if $i }}; {{ end }}<a href="{{ (site.GetPage (printf "/tags/%s" (urlize $t))).RelPermalink }}">{{ $t }}</a>{{ end }}</p>{{ end }}
 <p class="acoes">{{ with .Params.pdf }}<a class="pdf" href="{{ . | relURL }}">Descarregar PDF</a> {{ end }}<a href="#como-citar">Como citar</a></p>
@@ -20,7 +20,7 @@
 <details class="toc-movel"><summary>Índice do artigo</summary>{{ partial "toc.html" . }}</details>
 {{ .Content }}
 <section class="fim" id="referencias"><p class="titulo-fim">Referências</p>
-{{ with .Params.referencias }}<ol>{{ range . }}<li>{{ . | $.RenderString }}</li>{{ end }}</ol>{{ else }}{{ with .Params.nota_referencias }}<p class="nota">{{ . | $.RenderString }}</p>{{ else }}<p class="nota">Este trabalho não inclui referências.</p>{{ end }}{{ end }}
+{{ with .Params.referencias }}{{ with $.Params.referencias_intro }}<p class="nota">{{ . }}</p>{{ end }}<ul class="refs">{{ range . }}<li>{{ . | $.RenderString }}</li>{{ end }}</ul>{{ with $.Params.referencias_nota }}<p class="nota">{{ . }}</p>{{ end }}{{ else }}{{ with .Params.nota_referencias }}<p class="nota">{{ . | $.RenderString }}</p>{{ else }}<p class="nota">Este trabalho não inclui referências.</p>{{ end }}{{ end }}
 </section>
 <section class="fim" id="como-citar"><p class="titulo-fim">Como citar</p>
 <p class="cita">Ferraz, J. ({{ .Date.Year }}). {{ .Title }}. <i>{{ site.Title }}</i>. <a href="{{ .Permalink }}">{{ .Permalink }}</a></p>
